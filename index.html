@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeBible - Daily Bible Verses</title>
+    <link rel="stylesheet" href="style.css"> 
+</head>
+<body>
+    <nav>
+        <div class="container nav-container">
+            <div class="logo">MeBible</div>
+            <div class="nav-links">
+                <a href="#home">Home</a>
+                <a href="#about">About Us</a>
+                <a href="#contact">Contact</a>
+                <!--a href="upload.html">Upload Verse</a--> 
+                <a href="#signup">Sign Up</a>
+            </div>
+            <button class="mobile-menu-btn">Menu</button>
+        </div>
+    </nav>
+
+    <section id="home">
+        <div class="container">
+            <h1>Daily Bible Inspiration</h1>
+            <div class="verse-box">
+                <p id="verse-text" class="verse-text">Loading verse...</p>
+                <p id="verse-reference" class="verse-reference"></p>
+            </div>
+            <button id="new-verse-btn" class="btn">New Verse</button>
+        </div>
+    </section>
+
+    <section id="about">
+        <div class="container">
+            <h2>About Us</h2>
+            <div class="about-content">
+                <p>
+                    MeBible was created with a simple mission: to provide spiritual inspiration through random Bible verses
+                    whenever you need it. Our platform is designed to help you connect with scripture in a meaningful way
+                    throughout your day.
+                </p>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <div class="container">
+            <h2>Contact Us</h2>
+            <div class="form-container">
+                <form id="contact-form">
+                    <div class="form-group">
+                        <label for="name">Name</label>
+                        <input type="text" id="name" placeholder="Your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" placeholder="Your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Message</label>
+                        <textarea id="message" placeholder="Your message" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-full">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section id="signup">
+        <div class="container">
+            <h2>Sign Up</h2>
+            <div class="form-container">
+                <p style="text-align: center; margin-bottom: 1.5rem;">
+                    Join our community to receive daily verses and spiritual insights directly to your inbox.
+                </p>
+                <form id="signup-form">
+                    <div class="form-group">
+                        <label for="signup-name">Name</label>
+                        <input type="text" id="signup-name" placeholder="Your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-email">Email</label>
+                        <input type="email" id="signup-email" placeholder="Your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-password">Password</label>
+                        <input type="password" id="signup-password" placeholder="Your password" required>
+                    </div>
+                    <button type="submit" class="btn btn-full">Create Account</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p class="copyright">© <span id="current-year"></span> MeBible. All rights reserved.</p>
+            <button class="back-to-top" onclick="scrollToTop()">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="19" x2="12" y2="5"></line>
+                    <polyline points="5 12 12 5 19 12"></polyline>
+            </svg>
+                Back to top
+            </button>
+        </div>
+    </footer>
+<script>
+
+document.addEventListener("DOMContentLoaded", () => {
+//is basically too make sure that the HTML Page exists before trying to use it.
+  const verseTextEl = document.getElementById("verse-text");
+  const verseRefEl  = document.getElementById("verse-reference");
+  const newVerseBtn  = document.getElementById("new-verse-btn");
+  /*Grabs references to the elements in your HTML where the verse text, verse reference, and
+  button live.*/
+
+  let versesArray = [];
+  //Created an empty array that would later hold all my verse from the JSON File.
+
+  // Render a verse object into the page
+  function renderVerse(verse) {
+    verseTextEl.textContent = verse && verse.text ? verse.text : "No text available.";
+    verseRefEl.textContent  = verse && verse.reference ? verse.reference : "";
+  } /*Defined a function called renderVerse() that updates the page with a verse. If the verse has 
+  text, it shows it, otherwise it displays "No text available.".*/
+
+  // Pick a random verse from versesArray and render it
+  function pickRandomVerse() {
+    if (!Array.isArray(versesArray) || versesArray.length === 0) {
+      verseTextEl.textContent = "No verses available.";
+      verseRefEl.textContent = "";
+      return;
+    }
+    const idx = Math.floor(Math.random() * versesArray.length);
+    renderVerse(versesArray[idx]);
+    /*math random is to give a number between 0 & 1 then Multiply by versesArray.length scales it
+     to the number of verses, Math.floor(...) rounds down to get a valid index,the idx stores that 
+     random index, versesArray[idx] this picks the verse, renderVerse(...) displays it on the page.*/
+  }
+   /*the whole fuction Picks a random verse from the loaded array and displays it.
+  If the array is empty (e.g., JSON failed), it shows "No verses available.".*/
+
+  // Load JSON and normalize to an array in versesArray
+  function loadVerses() {
+    fetch("/bible_verses.json")
+      .then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      }) //This is to fetch my JSON file and convert the response intoa Javascript object.
+      .then(data => {
+        console.log("Loaded verses:", data);
+        //Logs the data from the JSON so you can see it in the browser console.
+
+        // Accept multiple JSON shapes:
+        // 1) { "verses": [ {...}, ... ] }
+        // 2) [ {...}, {...} ] (array at top-level)
+        // 3) single object { "text": "...", "reference": "..." }
+        if (Array.isArray(data)) {
+          versesArray = data;
+        } else if (Array.isArray(data.verses)) {
+          versesArray = data.verses;
+        } else if (data && data.text && data.reference) {
+          versesArray = [data];
+        } else {
+          versesArray = [];
+        }
+        /*This block makes your code flexible:
+        If the JSON is an array like[ {text, reference}, {...}we use it directly. If the JSON has 
+        a verses key → { "verses": [ {...} ] } it will use data.verses. If the JSON is just one 
+        verse { "text": "x", "reference": "y" } it will wrap it in an array, Otherwise, it defaults
+        to an empty array.*/
+        pickRandomVerse();
+        //Once the verses are loaded, this is to immediately displays a random verse.
+      })
+      .catch(err => {
+        console.error("Error loading verses:", err);
+        verseTextEl.textContent = "Failed to load verse.";
+        verseRefEl.textContent = "";
+      }); /*If anything fails either (bad JSON, network error, etc.), it shows "Failed to load 
+      verse."*/
+  }
+
+  // Wire up the New Verse button safely (button might be missing)
+  if (newVerseBtn) {
+    newVerseBtn.addEventListener("click", pickRandomVerse);
+  } else {
+    console.warn("New Verse button (#new-verse-btn) not found in DOM.");
+    /*Connects the New Verse button to the pickRandomVerse() function. So that If the button is 
+    missing from the HTML File, it logs a warning instead of breaking.*/
+  }
+
+  // Start: load verses once DOM is ready
+  loadVerses();
+});/*Calls loadVerses() right away to load and show a verse as soon as the page loads. The whole thing
+ ends when the DOMContentLoaded event fires.*/
+</script>
+ 
+<!--script>
+function loadVerse() {
+  fetch("static/bible_verse.json")
+    .then(response => response.json())
+    .then(data => {
+      console.log("Loaded verses:", data);
+      const randomVerse = data[Math.floor(Math.random() * data.length)];
+      document.getElementById("verse-text").innerText = randomVerse.text;
+      document.getElementById("verse-reference").innerText = randomVerse.reference;
+    })
+    .catch(error => {
+      console.error("Error loading verses:", error);
+      document.getElementById("verse-text").innerText = "Failed to load verses.";
+      document.getElementById("verse-reference").innerText = "";
+    });
+}
+
+// Load one verse on page load
+loadVerse();
+
+// Load a new verse when button is clicked
+document.getElementById("new-verse-btn").addEventListener("click", loadVerse);
+</script-->
+</body>
+</html>
